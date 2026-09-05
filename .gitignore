@@ -1,0 +1,14 @@
+# R
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# RStudio / RPubs deployment metadata
+rsconnect/
+
+# Temporary files
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
