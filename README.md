@@ -37,13 +37,15 @@ Beberapa pola yang terlihat dari data:
 
 ```text
 .
-+-- analisis-merak-bakauheni.Rmd
-+-- analisis-merak-bakauheni.html
-+-- analisis_runtun_waktu.R
-+-- jawaban.md
-+-- figures/
-+-- README.md
-+-- LICENSE
+├── analisis-merak-bakauheni.Rmd
+├── analisis_runtun_waktu.R
+├── studi-kasus.md
+├── figures/
+│   ├── time-series.png
+│   ├── seasonal-plot.png
+│   └── boxplot-bulanan.png
+├── README.md
+└── LICENSE
 ```
 
 ## Menjalankan analisis
@@ -61,7 +63,7 @@ Laporan HTML dapat dipublikasikan melalui RPubs.
 Tambahkan tautan publikasi di sini:
 
 ```text
-RPubs: <link-rpubs>
+[Lihat di Rpubs](https://rpubs.com/Orion-Synapse/ARWVKMB)
 ```
 
 ## Teknologi
