@@ -62,9 +62,8 @@ Laporan HTML dapat dipublikasikan melalui RPubs.
 
 Tambahkan tautan publikasi di sini:
 
-```text
 [Lihat di Rpubs](https://rpubs.com/Orion-Synapse/ARWVKMB)
-```
+
 
 ## Teknologi
 
