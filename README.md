@@ -58,9 +58,7 @@ Rscript -e "rmarkdown::render('analisis-merak-bakauheni.Rmd')"
 
 ## Publikasi
 
-Laporan HTML dapat dipublikasikan melalui RPubs.
-
-Tambahkan tautan publikasi di sini:
+Laporan HTML dapat dipublikasikan melalui RPubs. Tautan publikasi di sini:
 
 [Lihat di Rpubs](https://rpubs.com/Orion-Synapse/ARWVKMB)
 
