@@ -16,6 +16,8 @@ Analisis ini dilakukan untuk:
 
 ## Data
 
+Data berasal dari soal latihan (`studi-kasus.md`), yang menyebutnya sebagai catatan Dinas Perhubungan. Angkanya belum dicocokkan dengan data resmi. Angkanya bulat, dan kenaikan 2024 tepat 30 ribu di 9 dari 12 bulan, pola yang jarang muncul pada data lapangan. Jadi hasil di sini adalah latihan metode, bukan gambaran resmi lalu lintas pelabuhan.
+
 Data terdiri dari 24 observasi bulanan:
 
 - Periode: Januari 2023 - Desember 2024
@@ -27,9 +29,11 @@ Data terdiri dari 24 observasi bulanan:
 
 Beberapa pola yang terlihat dari data:
 
-- Volume kendaraan pada 2024 lebih tinggi dibandingkan bulan yang sama pada 2023.
+- Setiap bulan pada 2024 lebih tinggi daripada bulan yang sama pada 2023, rata-rata naik 32 ribu kendaraan (6,6%).
 - Puncak tertinggi terjadi pada April, bertepatan dengan periode Lebaran.
+- Puncak ini mengikuti Lebaran, bukan bulan April. Pada 2025 dan 2026 Lebaran jatuh di bulan Maret, jadi puncaknya diperkirakan ikut bergeser.
 - Puncak lain terlihat pada Desember, bertepatan dengan periode Natal dan Tahun Baru.
+- Total terendah ada di Februari, tetapi dihitung per hari bulan paling sepi adalah Januari.
 - Pola yang terlihat lebih konsisten dengan pola musiman daripada pola siklis.
 - Karena data hanya mencakup dua tahun, kesimpulan mengenai tren jangka panjang masih terbatas.
 
@@ -38,8 +42,10 @@ Beberapa pola yang terlihat dari data:
 ```text
 .
 ├── analisis-merak-bakauheni.Rmd
+├── analisis-merak-bakauheni.html
 ├── analisis_runtun_waktu.R
 ├── studi-kasus.md
+├── jawaban.md
 ├── figures/
 │   ├── time-series.png
 │   ├── seasonal-plot.png
@@ -50,9 +56,10 @@ Beberapa pola yang terlihat dari data:
 
 ## Menjalankan analisis
 
-Render laporan R Markdown dari terminal:
+Buat ulang grafik di `figures/`, lalu render laporan R Markdown:
 
 ```powershell
+Rscript analisis_runtun_waktu.R
 Rscript -e "rmarkdown::render('analisis-merak-bakauheni.Rmd')"
 ```
 

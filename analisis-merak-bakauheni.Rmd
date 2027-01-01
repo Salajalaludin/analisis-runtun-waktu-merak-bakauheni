@@ -29,7 +29,9 @@ knitr::opts_chunk$set(
 
 # Pendahuluan {.unnumbered}
 
-Laporan ini menganalisis data bulanan volume kendaraan yang menyeberang di Pelabuhan Merak-Bakauheni pada periode Januari 2023 sampai Desember 2024 berdasarkan catatan Dinas Perhubungan. Nilai pengamatan disajikan dalam satuan ribuan kendaraan. Tujuan analisis ini adalah mengidentifikasi kecenderungan tren dan pola musiman yang terjadi pada runtun waktu tersebut.
+Laporan ini menganalisis data bulanan volume kendaraan yang menyeberang di Pelabuhan Merak-Bakauheni pada periode Januari 2023 sampai Desember 2024. Nilai pengamatan disajikan dalam satuan ribuan kendaraan. Tujuan analisis ini adalah mengidentifikasi kecenderungan tren dan pola musiman yang terjadi pada runtun waktu tersebut.
+
+> **Tentang data.** Data berasal dari soal latihan (`studi-kasus.md`), yang menyebutnya sebagai catatan Dinas Perhubungan. Angkanya belum dicocokkan dengan data resmi. Angkanya bulat, dan kenaikan 2024 tepat 30 ribu di 9 dari 12 bulan, pola yang jarang muncul pada data lapangan. Jadi hasil di sini adalah latihan metode, bukan gambaran resmi lalu lintas pelabuhan.
 
 # Objek Time Series dan Plot Runtun Waktu
 
@@ -60,9 +62,16 @@ plot(
   volume_ts,
   type = "o",
   pch = 16,
+  xaxt = "n",
   xlab = "Waktu",
   ylab = "Volume (ribu kendaraan)",
   main = "Volume Kendaraan Merak-Bakauheni, 2023-2024"
+)
+posisi <- seq(1, 24, by = 3)
+axis(
+  1,
+  at = time(volume_ts)[posisi],
+  labels = paste(rep(c("Jan", "Apr", "Jul", "Okt"), 2), rep(2023:2024, each = 4))
 )
 ```
 
@@ -81,11 +90,12 @@ diff_yoy <- vol_2024 - vol_2023
 c(
   Rata2_2023 = mean(vol_2023),
   Rata2_2024 = mean(vol_2024),
-  Rata2_Kenaikan = mean(diff_yoy)
+  Rata2_Kenaikan = mean(diff_yoy),
+  Kenaikan_Persen = 100 * (sum(vol_2024) / sum(vol_2023) - 1)
 )
 ```
 
-Secara deskriptif terlihat kecenderungan meningkat dari 2023 ke 2024 karena nilai setiap bulan pada 2024 lebih tinggi dibandingkan bulan yang sama pada 2023. Selisih kenaikan bulanan berkisar antara 30 hingga 40 ribu kendaraan (rata-rata kenaikan 32,08 ribu kendaraan per bulan). Rata-rata tahunan juga naik dari 488,33 ribu kendaraan pada 2023 menjadi 520,42 ribu kendaraan pada 2024. Namun, data hanya mencakup dua tahun sehingga belum cukup untuk menyimpulkan tren jangka panjang.
+Secara deskriptif terlihat kecenderungan meningkat dari 2023 ke 2024 karena nilai setiap bulan pada 2024 lebih tinggi dibandingkan bulan yang sama pada 2023. Dibanding bulan yang sama pada tahun sebelumnya, kenaikannya 30 hingga 40 ribu kendaraan, dengan rata-rata 32,08 ribu kendaraan atau 6,6%. Rata-rata tahunan juga naik dari 488,33 ribu kendaraan pada 2023 menjadi 520,42 ribu kendaraan pada 2024. Namun, data hanya mencakup dua tahun sehingga belum cukup untuk menyimpulkan tren jangka panjang. Dua tahun hanya memberi satu perbandingan antartahun, sehingga kenaikan ini bisa berupa tren, bisa juga perubahan satu kali.
 
 # Bulan Puncak Kunjungan
 
@@ -97,7 +107,39 @@ Berdasarkan data dan grafik runtun waktu, terdapat dua puncak volume kendaraan y
 2. **Bulan Desember:**
    Volume mencapai 600 ribu kendaraan pada Desember 2023 dan 640 ribu kendaraan pada Desember 2024. Peningkatan ini berkaitan dengan masa libur Natal dan Tahun Baru (Nataru) pada akhir tahun kalender.
 
-Sebagai pembanding, titik terendah pada kedua tahun terjadi pada bulan Februari, yaitu 410 ribu kendaraan pada 2023 dan 440 ribu kendaraan pada 2024.
+## Puncak April mengikuti Lebaran, bukan bulan April
+
+Lebaran mengikuti kalender Hijriah, sehingga maju sekitar 10 sampai 12 hari setiap tahun. Pada 2023 dan 2024 Lebaran kebetulan sama-sama jatuh di bulan April, tetapi tidak pada tahun berikutnya:
+
+| Tahun | Idul Fitri (pemerintah) | Bulan |
+|---|---|---|
+| 2023 | 22 April | April |
+| 2024 | 10 April | April |
+| 2025 | [31 Maret](https://nu.or.id/nasional/pemerintah-tetapkan-1-syawal-1446-h-jatuh-pada-senin-31-maret-2025-dVBFP) | Maret |
+| 2026 | [21 Maret](https://megapolitan.antaranews.com/berita/515206/pemerintah-resmi-tetapkan-hari-raya-idul-fitri-jatuh-pada-sabtu-21-maret-2026) | Maret |
+
+Karena itu, puncak Lebaran diperkirakan bergeser ke Maret atau terbagi antara Maret dan April. Pola dua tahun ini tidak boleh langsung dipakai untuk meramal "April selalu tertinggi". Puncak Desember berbeda, karena Natal dan Tahun Baru selalu jatuh pada tanggal yang sama.
+
+## Bulan terendah bergantung pada jumlah hari
+
+Total bulanan terendah ada di Februari pada kedua tahun, yaitu 410 ribu dan 440 ribu kendaraan. Namun, Februari hanya punya 28 atau 29 hari. Agar adil, volume dibagi dengan jumlah hari tiap bulan.
+
+```{r volume-harian}
+awal_bulan <- seq(as.Date("2023-01-01"), by = "month", length.out = 25)
+jumlah_hari <- as.integer(diff(awal_bulan))
+per_hari <- matrix(
+  volume / jumlah_hari,
+  nrow = 2, byrow = TRUE,
+  dimnames = list(
+    c("2023", "2024"),
+    c("Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+      "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+  )
+)
+knitr::kable(per_hari, digits = 1, caption = "Rata-rata volume per hari (ribu kendaraan)")
+```
+
+Setelah disesuaikan, bulan paling sepi adalah **Januari** (13,5 ribu per hari pada 2023 dan 14,5 ribu pada 2024), bukan Februari (14,6 dan 15,2 ribu). Dua puncaknya tetap sama: April (26,0 dan 27,3 ribu) dan Desember (19,4 dan 20,6 ribu).
 
 # Pola Musiman atau Siklis
 
@@ -133,7 +175,7 @@ legend(
 )
 ```
 
-Grafik di atas menunjukkan bahwa kurva 2023 dan 2024 bergerak secara paralel. Keduanya mencapai titik terendah di bulan Februari, melonjak tajam di bulan April, melandai kembali pada pertengahan tahun, dan naik lagi di bulan Desember.
+Grafik di atas menunjukkan bahwa kurva 2023 dan 2024 bergerak secara paralel. Total keduanya paling rendah di bulan Februari yang harinya lebih sedikit, melonjak tajam di bulan April, melandai kembali pada pertengahan tahun, dan naik lagi di bulan Desember.
 
 ## Boxplot per Bulan
 
@@ -158,7 +200,7 @@ bxp(
 )
 ```
 
-Karena setiap bulan hanya memiliki dua observasi, boxplot ini lebih tepat digunakan sebagai visual perbandingan daripada untuk menilai bentuk distribusi secara kuat. Visualisasi ini memperlihatkan bahwa median volume bulan April (800 ribu) dan Desember (620 ribu) berada jauh di atas sepuluh bulan lainnya yang berada pada rentang 425 hingga 495 ribu kendaraan.
+Setiap bulan hanya memiliki dua observasi, sehingga median dan kuartilnya hanyalah titik-titik di antara kedua nilai itu. Boxplot ini lebih tepat digunakan sebagai visual perbandingan daripada untuk menilai bentuk distribusi secara kuat. Visualisasi ini memperlihatkan bahwa median volume bulan April (800 ribu) dan Desember (620 ribu) berada jauh di atas sepuluh bulan lainnya yang berada pada rentang 425 hingga 495 ribu kendaraan.
 
 ## Kesimpulan: Musiman atau Siklis?
 
@@ -166,6 +208,8 @@ Berdasarkan pola data yang teramati, variasi pergerakan volume kendaraan ini leb
 
 Alasannya adalah:
 
-1. **Periode berulang terikat kalender:** Puncak volume berulang pada bulan kalender yang sama (April dan Desember), dengan jarak antar-puncak yang teratur dalam siklus tahunan (12 bulan). Pola ini bertepatan langsung dengan jadwal libur tahunan seperti Lebaran dan akhir tahun.
+1. **Berulang setiap tahun dan terikat kalender:** Volume memuncak saat Lebaran dan saat libur akhir tahun di kedua tahun. Puncak Desember tetap bulannya. Puncak Lebaran juga terjadi setiap tahun, tetapi bulannya bergeser mengikuti kalender Hijriah (*moving holiday*).
 2. **Perbedaan dengan karakteristik siklis:** Pola siklis memiliki durasi gelombang yang tidak tetap dan umumnya berlangsung lebih dari satu tahun tanpa keterikatan pada bulan kalender tertentu.
 3. **Keterbatasan data:** Dua tahun pengamatan menunjukkan indikasi pola musiman yang berulang. Rentang 24 bulan ini belum cukup untuk mengidentifikasi keberadaan komponen siklis multi-tahun secara statistik.
+
+Jika data ini dilanjutkan ke peramalan, pengaruh Lebaran perlu dimasukkan sebagai variabel tersendiri, misalnya jumlah hari masa Lebaran di tiap bulan. Model musiman biasa akan menempatkan puncak di April setiap tahun.
