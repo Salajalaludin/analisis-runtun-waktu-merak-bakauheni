@@ -23,15 +23,24 @@ if (!dir.exists("figures")) {
   dir.create("figures")
 }
 
+# Volume per hari, karena jumlah hari tiap bulan berbeda
+jumlah_hari <- as.integer(diff(seq(as.Date("2023-01-01"), by = "month", length.out = 25)))
+per_hari <- matrix(volume / jumlah_hari, nrow = 2, byrow = TRUE,
+                   dimnames = list(c("2023", "2024"), bulan))
+print(round(per_hari, 1))
+
 # 1. Plot runtun waktu
 png("figures/time-series.png", width = 1800, height = 1100, res = 200)
 par(mar = c(4, 4.5, 2.5, 1))
 plot(ts_kendaraan,
      type = "o",
      pch = 16,
+     xaxt = "n",
      xlab = "Waktu",
      ylab = "Volume (ribu kendaraan)",
      main = "Volume Kendaraan Merak-Bakauheni, 2023-2024")
+axis(1, at = time(ts_kendaraan)[seq(1, 24, by = 3)],
+     labels = paste(rep(c("Jan", "Apr", "Jul", "Okt"), 2), rep(2023:2024, each = 4)))
 dev.off()
 
 # 2. Seasonal plot (perbandingan bulanan 2023 vs 2024)
